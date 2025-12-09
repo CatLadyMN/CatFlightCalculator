@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MN Rescue Transport Break-even Calculator</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; padding-bottom: 40px; }
+h1 { font-size: 22px; }
+label { display: block; margin-top: 10px; }
+input { padding: 6px; width: 200px; }
+button { margin-top: 20px; padding: 10px 15px; }
+.result { margin-top: 20px; padding: 10px; background: #f0f0f0; }
+</style>
+</head>
+<body>
+<h1>MN Rescue Transport Break-even Calculator</h1>
+
+<p>Compare the cost of driving rescue cats vs. flying them using small municipal airports.</p>
+
+<h2>Driving Inputs</h2>
+<label>Driving Distance (one-way, miles): <input id="driveDist" type="number" /></label>
+<label>Miles per Gallon (vehicle MPG): <input id="mpg" type="number" value="20" /></label>
+<label>Fuel Cost per Gallon ($): <input id="fuelCost" type="number" value="3.50" /></label>
+<label>Driver Pay per Hour ($): <input id="driverPay" type="number" value="20" /></label>
+<label>Average Driving Speed (mph): <input id="driveSpeed" type="number" value="55" /></label>
+<label>Max Cat Carriers per Trip: <input id="driveCapacity" type="number" value="20" /></label>
+
+<h2>Flying Inputs</h2>
+<label>Flight Distance (one-way, miles): <input id="flightDist" type="number" /></label>
+<label>Aircraft Fuel Cost per Hour ($): <input id="airFuelCost" type="number" value="120" /></label>
+<label>Aircraft Rental per Hour ($): <input id="airRent" type="number" value="180" /></label>
+<label>Average Flight Speed (mph): <input id="airSpeed" type="number" value="150" /></label>
+<label>Max Carriers per Flight: <input id="flyCapacity" type="number" value="40" /></label>
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="result" id="results"></div>
+
+<script>
+function calculate() {
+    const dDist = parseFloat(document.getElementById('driveDist').value);
+    const mpg = parseFloat(document.getElementById('mpg').value);
+    const fuelCost = parseFloat(document.getElementById('fuelCost').value);
+    const driverPay = parseFloat(document.getElementById('driverPay').value);
+    const driveSpeed = parseFloat(document.getElementById('driveSpeed').value);
+    const driveCap = parseFloat(document.getElementById('driveCapacity').value);
+
+    const fDist = parseFloat(document.getElementById('flightDist').value);
+    const airFuel = parseFloat(document.getElementById('airFuelCost').value);
+    const airRent = parseFloat(document.getElementById('airRent').value);
+    const airSpeed = parseFloat(document.getElementById('airSpeed').value);
+    const flyCap = parseFloat(document.getElementById('flyCapacity').value);
+
+    // Driving calculations
+    const driveTime = (dDist * 2) / driveSpeed;
+    const driveFuel = (dDist * 2) / mpg * fuelCost;
+    const driveLabor = driveTime * driverPay;
+    const driveTotal = driveFuel + driveLabor;
+
+    // Flying calculations
+    const flightTime = (fDist * 2) / airSpeed;
+    const flightOperating = flightTime * (airFuel + airRent);
+    const flyTotal = flightOperating; // volunteer pilot → no labor
+
+    // Break-even carriers
+    const driveCostPerCarrier = driveTotal / driveCap;
+    const flyCostPerCarrier = flyTotal / flyCap;
+    const breakEven = (flyTotal - driveTotal) / (driveCap - flyCap);
+
+    document.getElementById("results").innerHTML = `
+        <h3>Results</h3>
+        <b>Driving Total Cost:</b> $${driveTotal.toFixed(2)} <br>
+        <b>Flying Total Cost:</b> $${flyTotal.toFixed(2)} <br><br>
+        <b>Driving Cost per Carrier:</b> $${driveCostPerCarrier.toFixed(2)} <br>
+        <b>Flying Cost per Carrier:</b> $${flyCostPerCarrier.toFixed(2)} <br><br>
+        <b>Break-even carriers (approx):</b> ${isFinite(breakEven) ? breakEven.toFixed(2) : "N/A"} <br>
+    `;
+}
+</script>
+
+</body>
+</html>
